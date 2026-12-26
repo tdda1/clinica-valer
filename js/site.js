@@ -119,7 +119,10 @@ lenis = window.__lenis = new Lenis({ lerp: .11, anchors: true }); lenis.on('scro
 // 1. o simbolo abre as asas (render em 3D, 12 quadros) e ela aparece
 const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
 gsap.set('#linha path', { strokeDashoffset: 1 });
-gsap.timeline({ delay: .1, defaults: { ease: 'power3.out' } }).from('h1', { autoAlpha: 0, y: 22, duration: 1 }, .1).from('.txt .sub', { autoAlpha: 0, y: 16, duration: .8 }, .35).from('.agenda', { autoAlpha: 0, duration: .5 }, .55).to('#linha path', { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut' }, .6);
+// a abertura espera a tela de carregamento sair
+const vez = window.__carga || Promise.resolve(), textos = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+vez.then(() => textos.play());
+textos.from('h1', { autoAlpha: 0, y: 22, duration: 1 }, .1).from('.txt .sub', { autoAlpha: 0, y: 16, duration: .8 }, .35).from('.agenda', { autoAlpha: 0, duration: .5 }, .55).to('#linha path', { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut' }, .6);
 if (raiz.classList.contains('abrindo')) {
   const cv = $('#asas'), g = cv.getContext('2d'), cel = innerWidth < 480, N = 12, im = [], o = { i: 0 };
   [cv.width, cv.height] = cel ? [585, 1266] : [1200, 750];
@@ -128,8 +131,8 @@ if (raiz.classList.contains('abrindo')) {
   const pronto = () => { raiz.classList.remove('abrindo'); gsap.set([P, '.quem'], { clearProps: 'opacity,visibility,transform' }); };
   tl.to(o, { i: N - 1, duration: 1.9, ease: 'power2.inOut', onUpdate: pinta }, 0).fromTo(P, { autoAlpha: 0, x: 26 }, { autoAlpha: 1, x: 0, duration: 1.1 }, .95).fromTo('.quem', { autoAlpha: 0 }, { autoAlpha: 1, duration: .7 }, 1.5)
     .to('.cena:not(.e)', { opacity: 1, duration: .01 }, 1.92).to(cv, { opacity: 0, duration: .5, ease: 'none' }, 1.95).call(pronto);
-  const limite = setTimeout(() => { if (!tl.isActive()) { pronto(); tl.kill(); } }, 4500);
-  carrega(0).then(() => Promise.all([...Array(N - 1).keys()].map(k => carrega(k + 1)))).then(() => { if (raiz.classList.contains('abrindo')) { clearTimeout(limite); tl.play(); } }).catch(() => { clearTimeout(limite); pronto(); });
+  let limite = 0; vez.then(() => { limite = setTimeout(() => { if (!tl.isActive()) { pronto(); tl.kill(); } }, 4500); });
+  carrega(0).then(() => Promise.all([...Array(N - 1).keys()].map(k => carrega(k + 1)))).then(() => vez).then(() => { if (raiz.classList.contains('abrindo')) { clearTimeout(limite); tl.play(); } }).catch(() => { clearTimeout(limite); pronto(); });
 }
 const fx = gsap.quickTo(P, 'x', { duration: 1, ease: 'power3' });
 T.addEventListener('pointermove', e => { if (raiz.classList.contains('abrindo') || e.pointerType !== 'mouse') return; fx((e.clientX / T.clientWidth - .5) * -10); });
