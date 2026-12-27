@@ -7,7 +7,7 @@ const limpo=x=>x.replaceAll(String.fromCharCode(160),' ').replace(/\s+/g,' ').tr
 
 /* ---- o que pode mudar em cada parte: cada campo sabe ler da página e escrever nela */
 const t=(k,nome,sel,o)=>({k,nome,sel,tipo:'texto',max:60,le:d=>limpo(d.querySelector(sel).textContent),poe:(d,x)=>{d.querySelector(sel).textContent=x},...o});
-const foto=(k,sel,alt)=>({k,nome:'Foto',tipo:'foto',le:d=>d.querySelector(sel).getAttribute('src'),poe:(d,x,v)=>{const e=d.querySelector(sel);e.src=x;e.alt=v(alt)||alt;e.style.aspectRatio=e.getAttribute('width')+'/'+e.getAttribute('height');e.style.objectFit='cover'}});
+const foto=(k,sel,alt)=>({k,nome:'Foto',tipo:'foto',le:d=>{const e=d.querySelector(sel);return e.getAttribute('src')||e.dataset.src},poe:(d,x,v)=>{const e=d.querySelector(sel);e.removeAttribute('data-src');e.src=x;e.alt=v(alt)||alt;e.style.aspectRatio=e.getAttribute('width')+'/'+e.getAttribute('height');e.style.objectFit='cover'}});
 const dep=i=>[{...t('d'+i,'O que o paciente disse',`.d${i}`,{area:1,max:260}),le:d=>limpo(d.querySelector(`.d${i}`).firstChild.textContent).replace(/[“”]/g,''),poe:(d,x)=>{d.querySelector(`.d${i}`).firstChild.textContent='“'+x+'”'}},t('a'+i,'De quem e onde',`.d${i} small`,{max:60})];
 /* uma lista de nomes que se tira e se acrescenta; o é o nome de quando a página nasceu */
 const nomes=(k,nome,um,sel,o)=>({k,nome,um,tipo:'lista',max:44,le:d=>[...d.querySelectorAll(sel+' button[data-tipo]')].map(b=>{const x={o:b.dataset.nome,n:b.dataset.nome},e=b.querySelector('.desc');if(e)x.d=limpo(e.textContent);return x}),
